@@ -15,6 +15,7 @@ repositories {
     maven("https://repo.nexomc.com/releases")
     maven("https://repo.xenondevs.xyz/releases")
     maven("https://repo.oraxen.com/releases")
+    maven("https://repo.momirealms.net/releases/")
     maven {
         name = "papermc"
         url = uri("https://repo.papermc.io/repository/maven-public/")
@@ -23,6 +24,7 @@ repositories {
 
 val paperApiVersion = property("io-papermc-paper-paper-api")!!
 val nexoVersion = property("com-nexomc-nexo")!!
+val craftEngineVersion = property("net-momirealms-craft-engine")!!
 val novaApiVersion = property("xyz-xenondevs-nova-nova-api")!!
 val oraxenVersion = property("io-th0rgal-oraxen")!!
 
@@ -32,6 +34,8 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
     compileOnly("xyz.xenondevs.nova:nova-api:$novaApiVersion")
     compileOnly("com.nexomc:nexo:$nexoVersion")
+    compileOnly("net.momirealms:craft-engine-core:$craftEngineVersion")
+    compileOnly("net.momirealms:craft-engine-bukkit:$craftEngineVersion")
     compileOnly("io.th0rgal:oraxen:$oraxenVersion")
 }
 
