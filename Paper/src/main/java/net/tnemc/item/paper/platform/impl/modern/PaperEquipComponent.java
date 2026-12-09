@@ -59,7 +59,7 @@ public class PaperEquipComponent extends EquipComponent<PaperItemStack, ItemStac
   @Override
   public boolean enabled(final String version) {
 
-    return VersionUtil.isOneTwentyOneSix(version);
+    return VersionUtil.isOneTwentyOneSix(version) && !VersionUtil.isTwentySixFour(version);
   }
 
   @Override

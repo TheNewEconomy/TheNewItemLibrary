@@ -48,7 +48,7 @@ public class PaperMapColorComponent extends MapColorComponent<PaperItemStack, It
   @Override
   public boolean enabled(final String version) {
 
-    return VersionUtil.isOneTwentyOneFour(version);
+    return VersionUtil.isOneTwentyOneFour(version) && !VersionUtil.isTwentySixThree(version);
   }
 
   @Override

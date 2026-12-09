@@ -228,4 +228,12 @@ public class VersionUtil {
 
     return isVersion(currentVersion, "26.3.0");
   }
+
+  /**
+   * @return Whether the bukkit in use is for MC >= 26.4
+   */
+  public static boolean isTwentySixFour(final String currentVersion) {
+
+    return isVersion(currentVersion, "26.4.0");
+  }
 }
