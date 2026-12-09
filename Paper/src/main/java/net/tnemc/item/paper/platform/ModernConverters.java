@@ -32,6 +32,7 @@ import net.tnemc.item.component.helper.effect.PlaySoundComponentEffect;
 import net.tnemc.item.component.helper.effect.RemoveEffectsComponentEffect;
 import net.tnemc.item.component.helper.effect.TeleportRandomlyComponentEffect;
 import net.tnemc.item.platform.conversion.PlatformConverter;
+import net.tnemc.item.providers.VersionUtil;
 import org.bukkit.JukeboxSong;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -69,7 +70,7 @@ public class ModernConverters {
       final NamespacedKey key = NamespacedKey.fromString(input.toLowerCase(Locale.ROOT));
       if(key != null) {
 
-        return Registry.ENCHANTMENT.getOrThrow(key);
+        return RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).getOrThrow(key);
       }
       throw new IllegalArgumentException("Unknown Enchantment: " + input);
     });
@@ -85,151 +86,154 @@ public class ModernConverters {
     });
 
     //ItemUseAnimation
-    converter.registerConversion(String.class, ItemUseAnimation.class, input -> {
-      if (input == null || input.isBlank()) {
+    converter.registerConversion(String.class, ItemUseAnimation.class, input->{
+      if(input == null || input.isBlank()) {
         return ItemUseAnimation.EAT;
       }
 
       try {
         return ItemUseAnimation.valueOf(input.trim().toUpperCase(Locale.ROOT));
-      } catch (final IllegalArgumentException ex) {
+      } catch(final IllegalArgumentException ex) {
         return ItemUseAnimation.EAT;
       }
     });
 
-    converter.registerConversion(ItemUseAnimation.class, String.class, input -> input.name().toLowerCase(Locale.ROOT));
+    converter.registerConversion(ItemUseAnimation.class, String.class, input->input.name().toLowerCase(Locale.ROOT));
 
     // JukeboxSong
-    converter.registerConversion(String.class, JukeboxSong.class, input -> {
-      if (input == null || input.isBlank()) {
+    converter.registerConversion(String.class, JukeboxSong.class, input->{
+      if(input == null || input.isBlank()) {
         return null;
       }
 
       final NamespacedKey key = NamespacedKey.fromString(input.trim().toLowerCase(Locale.ROOT));
 
-      if (key == null) {
+      if(key == null) {
         return null;
       }
 
       return RegistryAccess.registryAccess().getRegistry(RegistryKey.JUKEBOX_SONG).get(key);
     });
 
-    converter.registerConversion(JukeboxSong.class, String.class, input -> {
-      if (input == null) {
+    converter.registerConversion(JukeboxSong.class, String.class, input->{
+      if(input == null) {
         return null;
       }
 
       final NamespacedKey key = RegistryAccess.registryAccess().getRegistry(RegistryKey.JUKEBOX_SONG).getKey(input);
 
-      return key != null ? key.toString() : null;
+      return key != null? key.toString() : null;
     });
 
     //Attribute
-    converter.registerConversion(String.class, Attribute.class, input -> {
-      if (input == null) {
+    converter.registerConversion(String.class, Attribute.class, input->{
+      if(input == null) {
         throw new IllegalArgumentException("Attribute cannot be null.");
       }
 
       final Attribute attribute = Registry.ATTRIBUTE.get(NamespacedKey.fromString(input.toLowerCase(Locale.ROOT)));
 
-      if (attribute == null) {
+      if(attribute == null) {
         throw new IllegalArgumentException("Unknown attribute: " + input);
       }
 
       return attribute;
     });
 
-    converter.registerConversion(Attribute.class, String.class, input -> input.getKey().toString().toLowerCase(Locale.ROOT));
+    converter.registerConversion(Attribute.class, String.class, input->input.getKey().toString().toLowerCase(Locale.ROOT));
 
     //ItemType
-    converter.registerConversion(String.class, ItemType.class, input -> {
-      if (input == null || input.isBlank()) {
+    converter.registerConversion(String.class, ItemType.class, input->{
+      if(input == null || input.isBlank()) {
         throw new IllegalArgumentException("Item type cannot be null or blank.");
       }
 
       final ItemType type = Registry.ITEM.get(NamespacedKey.fromString(input.toLowerCase(Locale.ROOT)));
 
-      if (type == null) {
+      if(type == null) {
         throw new IllegalArgumentException("Unknown item type: " + input);
       }
 
       return type;
     });
 
-    converter.registerConversion(ItemType.class, String.class, input -> input.getKey().toString().toLowerCase(Locale.ROOT));
+    converter.registerConversion(ItemType.class, String.class, input->input.getKey().toString().toLowerCase(Locale.ROOT));
 
-    //Consume Effects
-    converter.registerConversion(ComponentEffect.class, ConsumeEffect.class, effect->{
 
-      if(effect instanceof final ApplyEffectsComponentEffect apply) {
-        return ConsumeEffect.applyStatusEffects(apply.getEffects().stream()
-                                                        .map(effectInstance->PaperItemPlatform.instance().converter().convert(effectInstance, PotionEffect.class))
-                                                        .toList(), apply.probability());
-      }
+    if(!VersionUtil.isTwentySixFour(PaperItemPlatform.instance().version())) {
+      //Consume Effects
+      converter.registerConversion(ComponentEffect.class, ConsumeEffect.class, effect->{
 
-      if(effect instanceof final RemoveEffectsComponentEffect remove) {
-        if(!remove.removeAll()) {
-          return ConsumeEffect.removeEffects(RegistrySet.keySet(RegistryKey.MOB_EFFECT,
-                                                                remove.getEffectIds().stream()
-                                                                        .map(id->TypedKey.create(RegistryKey.MOB_EFFECT,
-                                                                                                 PaperItemPlatform.instance().converter().convert(id, PotionEffectType.class).getKey()))
-                                                                        .toList()));
+        if(effect instanceof final ApplyEffectsComponentEffect apply) {
+          return ConsumeEffect.applyStatusEffects(apply.getEffects().stream()
+                                                          .map(effectInstance->PaperItemPlatform.instance().converter().convert(effectInstance, PotionEffect.class))
+                                                          .toList(), apply.probability());
         }
-        return ConsumeEffect.clearAllStatusEffects();
-      }
 
-      if(effect instanceof final PlaySoundComponentEffect sound) {
-        return ConsumeEffect.playSoundConsumeEffect(Key.key(sound.sound()));
-      }
-
-      if(effect instanceof final TeleportRandomlyComponentEffect teleport) {
-        return ConsumeEffect.teleportRandomlyEffect(teleport.getDiameter());
-      }
-
-      return null;
-    });
-
-    converter.registerConversion(ConsumeEffect.class, ComponentEffect.class, effect->{
-
-      if(effect instanceof final ConsumeEffect.ApplyStatusEffects apply) {
-        final ApplyEffectsComponentEffect tnil = new ApplyEffectsComponentEffect();
-        tnil.probability(apply.probability());
-        tnil.getEffects().addAll(apply.effects().stream()
-                                         .map(effectInstance->PaperItemPlatform.instance().converter().convert(effectInstance, EffectInstance.class))
-                                         .toList());
-        return tnil;
-      }
-
-      if(effect instanceof final ConsumeEffect.RemoveStatusEffects remove) {
-        final RemoveEffectsComponentEffect tnil = new RemoveEffectsComponentEffect();
-        remove.removeEffects().forEach(type->{
-
-          final PotionEffectType effectType = RegistryAccess.registryAccess().getRegistry(RegistryKey.MOB_EFFECT).get(type);
-          if (effectType != null) {
-            tnil.getEffectIds().add(PaperItemPlatform.instance().converter().convert(effectType, String.class));
+        if(effect instanceof final RemoveEffectsComponentEffect remove) {
+          if(!remove.removeAll()) {
+            return ConsumeEffect.removeEffects(RegistrySet.keySet(RegistryKey.MOB_EFFECT,
+                                                                  remove.getEffectIds().stream()
+                                                                          .map(id->TypedKey.create(RegistryKey.MOB_EFFECT,
+                                                                                                   PaperItemPlatform.instance().converter().convert(id, PotionEffectType.class).getKey()))
+                                                                          .toList()));
           }
-        });
-        return tnil;
-      }
+          return ConsumeEffect.clearAllStatusEffects();
+        }
 
-      if(effect instanceof final ConsumeEffect.ClearAllStatusEffects clear) {
-        return new RemoveEffectsComponentEffect();
-      }
+        if(effect instanceof final PlaySoundComponentEffect sound) {
+          return ConsumeEffect.playSoundConsumeEffect(Key.key(sound.sound()));
+        }
 
-      if(effect instanceof final ConsumeEffect.PlaySound sound) {
-        final PlaySoundComponentEffect tnil = new PlaySoundComponentEffect();
-        tnil.sound(sound.sound().asString());
-        return tnil;
-      }
+        if(effect instanceof final TeleportRandomlyComponentEffect teleport) {
+          return ConsumeEffect.teleportRandomlyEffect(teleport.getDiameter());
+        }
 
-      if(effect instanceof final ConsumeEffect.TeleportRandomly teleport) {
-        final TeleportRandomlyComponentEffect tnil = new TeleportRandomlyComponentEffect();
-        tnil.setDiameter(teleport.diameter());
-        return tnil;
-      }
+        return null;
+      });
 
-      return null;
-    });
+      converter.registerConversion(ConsumeEffect.class, ComponentEffect.class, effect->{
+
+        if(effect instanceof final ConsumeEffect.ApplyStatusEffects apply) {
+          final ApplyEffectsComponentEffect tnil = new ApplyEffectsComponentEffect();
+          tnil.probability(apply.probability());
+          tnil.getEffects().addAll(apply.effects().stream()
+                                           .map(effectInstance->PaperItemPlatform.instance().converter().convert(effectInstance, EffectInstance.class))
+                                           .toList());
+          return tnil;
+        }
+
+        if(effect instanceof final ConsumeEffect.RemoveStatusEffects remove) {
+          final RemoveEffectsComponentEffect tnil = new RemoveEffectsComponentEffect();
+          remove.removeEffects().forEach(type->{
+
+            final PotionEffectType effectType = RegistryAccess.registryAccess().getRegistry(RegistryKey.MOB_EFFECT).get(type);
+            if(effectType != null) {
+              tnil.getEffectIds().add(PaperItemPlatform.instance().converter().convert(effectType, String.class));
+            }
+          });
+          return tnil;
+        }
+
+        if(effect instanceof final ConsumeEffect.ClearAllStatusEffects clear) {
+          return new RemoveEffectsComponentEffect();
+        }
+
+        if(effect instanceof final ConsumeEffect.PlaySound sound) {
+          final PlaySoundComponentEffect tnil = new PlaySoundComponentEffect();
+          tnil.sound(sound.sound().asString());
+          return tnil;
+        }
+
+        if(effect instanceof final ConsumeEffect.TeleportRandomly teleport) {
+          final TeleportRandomlyComponentEffect tnil = new TeleportRandomlyComponentEffect();
+          tnil.setDiameter(teleport.diameter());
+          return tnil;
+        }
+
+        return null;
+      });
+    }
 
     //TrimMaterial
     converter.registerConversion(TrimMaterial.class, String.class, input->{
