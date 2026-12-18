@@ -52,7 +52,7 @@ public class PaperPiercingWeaponComponent extends PiercingWeaponComponent<PaperI
   @Override
   public boolean enabled(final String version) {
 
-    return VersionUtil.isOneTwentyOneEleven(version);
+    return VersionUtil.isOneTwentyOneEleven(version) && !VersionUtil.isTwentySixFour(version);
   }
 
   @Override

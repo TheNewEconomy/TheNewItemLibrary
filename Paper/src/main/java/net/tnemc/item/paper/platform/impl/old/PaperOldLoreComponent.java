@@ -26,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -35,6 +36,15 @@ import java.util.Optional;
  * @since 0.2.0.0
  */
 public class PaperOldLoreComponent extends LoreComponent<PaperItemStack, ItemStack> {
+
+  public PaperOldLoreComponent() {
+
+  }
+
+  public PaperOldLoreComponent(final List<Component> lore) {
+
+    super(lore);
+  }
 
   /**
    * @param version the version being used when this check is called.
@@ -85,7 +95,7 @@ public class PaperOldLoreComponent extends LoreComponent<PaperItemStack, ItemSta
   public PaperItemStack serialize(final ItemStack item, final PaperItemStack serialized) {
 
     final ItemMeta meta = item.getItemMeta();
-    if(meta != null && meta.getLore() != null) {
+    if(meta != null && meta.hasLore() && meta.getLore() != null) {
 
       lore.clear();
 

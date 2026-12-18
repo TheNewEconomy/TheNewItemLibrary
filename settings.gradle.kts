@@ -26,3 +26,4 @@ pluginManagement {
         }
     }
 }
+include("TNIL-PaperModern")

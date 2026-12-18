@@ -55,7 +55,7 @@ public class PaperConsumableComponent extends ConsumableComponent<PaperItemStack
   @Override
   public boolean enabled(final String version) {
 
-    return VersionUtil.isOneTwentyOneFour(version);
+    return VersionUtil.isOneTwentyOneFour(version) && !VersionUtil.isTwentySixFour(version);
   }
 
   @Override

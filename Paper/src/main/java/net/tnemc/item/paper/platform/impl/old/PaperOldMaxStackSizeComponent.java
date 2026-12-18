@@ -67,6 +67,10 @@ public class PaperOldMaxStackSizeComponent extends MaxStackSizeComponent<PaperIt
 
     if(componentOptional.isPresent()) {
 
+      if (componentOptional.get().maxStackSize <= 0) {
+        return item;
+      }
+
       final ItemMeta meta = item.getItemMeta();
       if(meta != null) {
 
@@ -87,7 +91,7 @@ public class PaperOldMaxStackSizeComponent extends MaxStackSizeComponent<PaperIt
   public PaperItemStack serialize(final ItemStack item, final PaperItemStack serialized) {
 
     final ItemMeta meta = item.getItemMeta();
-    if(meta != null) {
+    if(meta != null && meta.hasMaxStackSize()) {
 
       this.maxStackSize = meta.getMaxStackSize();
     }

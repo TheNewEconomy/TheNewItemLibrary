@@ -122,6 +122,7 @@ import net.tnemc.item.paper.platform.impl.old.PaperOldSuspiciousStewEffectsCompo
 import net.tnemc.item.paper.platform.impl.old.PaperOldTooltipStyleComponent;
 import net.tnemc.item.paper.platform.impl.old.PaperOldTrimComponent;
 import net.tnemc.item.paper.platform.impl.old.PaperOldUnbreakableComponent;
+import net.tnemc.item.paper.platform.providers.CraftEngineProvider;
 import net.tnemc.item.paper.platform.providers.NexoProvider;
 import net.tnemc.item.paper.platform.providers.NovaProvider;
 import net.tnemc.item.paper.platform.providers.OraxenProvider;
@@ -388,6 +389,10 @@ public class PaperItemPlatform extends ItemPlatform<PaperItemStack, ItemStack, I
 
     if(Bukkit.getPluginManager().isPluginEnabled("Slimefun")) {
       addItemProvider(new SlimefunProvider());
+    }
+
+    if(Bukkit.getPluginManager().isPluginEnabled("CraftEngine")) {
+      addItemProvider(new CraftEngineProvider());
     }
 
     addItemProvider(defaultProvider);

@@ -58,7 +58,7 @@ public class PaperKineticWeaponComponent extends KineticWeaponComponent<PaperIte
   @Override
   public boolean enabled(final String version) {
 
-    return VersionUtil.isOneTwentyOneEleven(version);
+    return VersionUtil.isOneTwentyOneEleven(version) && !VersionUtil.isTwentySixFour(version);
   }
 
   @Override

@@ -48,7 +48,7 @@ public class PaperSwingAnimationComponent extends SwingAnimationComponent<PaperI
   @Override
   public boolean enabled(final String version) {
 
-    return VersionUtil.isOneTwentyOneEleven(version);
+    return VersionUtil.isOneTwentyOneEleven(version) && !VersionUtil.isTwentySixThree(version);
   }
 
   @Override
