@@ -34,6 +34,7 @@ import net.tnemc.item.component.helper.effect.TeleportRandomlyComponentEffect;
 import net.tnemc.item.platform.conversion.PlatformConverter;
 import net.tnemc.item.providers.VersionUtil;
 import org.bukkit.JukeboxSong;
+import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
@@ -63,6 +64,10 @@ public class ModernConverters {
   }
 
   public void init() {
+
+    converter.registerConversion(Keyed.class, String.class, value->value.getKey().asString());
+    converter.registerConversion(Key.class, String.class, Key::asString);
+
 
     //Enchantment
     converter.registerConversion(String.class, Enchantment.class, (final String input)->{
